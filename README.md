@@ -5,7 +5,11 @@ A pinball game that writes music while you play. Every bumper, target and ramp y
 There are two versions:
 
 - **Browser prototype**: the files in the repo root.
-- **M5Stack Cardputer firmware**: the `cardputer/` folder. See [cardputer/README.md](cardputer/README.md) for building, flashing and controls.
+- **M5Stack Cardputer firmware**: the `cardputer/` folder. Download `pinball-composer-cardputer.bin` from the [latest release](https://github.com/Reytian/pinball-composer/releases/latest), or see [cardputer/README.md](cardputer/README.md) for building, flashing and controls.
+
+Play it in your browser: https://reytian.github.io/pinball-composer/
+
+Project page: https://formelocale.studio/PinballComposer/
 
 ## Run the browser version
 
@@ -34,3 +38,7 @@ Then go to http://localhost:8771.
 - `R`: record
 - `M`: mute
 - `↑` or `N`: nudge
+
+## Licence
+
+MIT. Made by [Forme Locale Studio](https://formelocale.studio).
