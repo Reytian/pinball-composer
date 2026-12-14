@@ -47,7 +47,7 @@
     $('hScore').textContent = pad6(st.score);
     const btn = $('bSong');
     btn.hidden = !(st.over || st.paused) || !(st.paused ? Music.hasMusic() : Music.s.sections.length);
-    btn.textContent = Music.playing() ? '■ 停止' : '♪ 播放你的曲子';
+    btn.textContent = Music.playing() ? '■ Stop' : '♪ Play your song';
     $('bResume').hidden = !st.paused;
     if (st.over && $('ov').hidden) { $('ovT').textContent = pad6(st.score); $('ov').hidden = false; }
     $('bRec').classList.toggle('on', Music.recording());
@@ -96,7 +96,7 @@
   async function saveTake() {
     if (!take || !downloads) return;
     const d = new Date(), p2 = n => String(n).padStart(2, '0');
-    const name = `弹球作曲-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.${take.ext}`;
+    const name = `pinball-composer-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.${take.ext}`;
     try { await downloads.save({ filename: name, data: take.blob }); } catch (err) { if (err && err.code === 'unavailable') $('bSave').hidden = true; }
   }
 

@@ -36,17 +36,17 @@ const Game = (() => {
   const STAR_MIN_SPEED = 220, OUTLANE_X = 19, KICK_Y = 300, KICK_VY = -560;
   const MOVER = { y: 76, cx: 113, amp: 42, half: 6, speed: 0.9, darkS: 2 };
   const MISSIONS = [
-    { k: 'bumper', n: 15, txt: '打保险杠' },
-    { k: 'spin', n: 25, txt: '转盘转圈' },
-    { k: 'drops', n: 1, txt: '打倒整排落靶' },
-    { k: 'lanes', n: 1, txt: '点亮三条通道' },
-    { k: 'saucer', n: 1, txt: '射进中心洞' },
-    { k: 'stand', n: 2, txt: '打右侧的靶' },
-    { k: 'combo', n: 12, txt: '连击达到' },
-    { k: 'ramp', n: 3, txt: '冲上坡道' },
-    { k: 'loop', n: 2, txt: '绕顶部环道' },
-    { k: 'mover', n: 2, txt: '打流星靶' },
-    { k: 'stars', n: 1, txt: '点亮四颗星' }
+    { k: 'bumper', n: 15, txt: 'Hit bumpers' },
+    { k: 'spin', n: 25, txt: 'Spin the spinner' },
+    { k: 'drops', n: 1, txt: 'Clear the drop targets' },
+    { k: 'lanes', n: 1, txt: 'Light all three lanes' },
+    { k: 'saucer', n: 1, txt: 'Shoot the saucer' },
+    { k: 'stand', n: 2, txt: 'Hit the right targets' },
+    { k: 'combo', n: 12, txt: 'Build a combo' },
+    { k: 'ramp', n: 3, txt: 'Make ramp shots' },
+    { k: 'loop', n: 2, txt: 'Go round the loop' },
+    { k: 'mover', n: 2, txt: 'Hit the moving target' },
+    { k: 'stars', n: 1, txt: 'Light all four stars' }
   ];
   const HI_KEY = 'pinball-composer-hi';
 
@@ -101,7 +101,7 @@ const Game = (() => {
   function addScore(n) {
     st.score += n;
     if (st.extraIdx < EXTRA_AT.length && st.score >= EXTRA_AT[st.extraIdx]) {
-      st.extraIdx++; st.ballsLeft++; toast('加一球！', '#7dff9a'); emit({ type: 'extra' });
+      st.extraIdx++; st.ballsLeft++; toast('Extra ball!', '#7dff9a'); emit({ type: 'extra' });
     }
   }
   function hit(points, bonus = 0) {
@@ -110,7 +110,7 @@ const Game = (() => {
     addScore(points + st.combo * 10);
     st.bonus += bonus;
     progress('combo', st.combo, true);
-    if (st.combo > 0 && st.combo % 10 === 0) toast(`${st.combo} 连击`, '#ffc94a');
+    if (st.combo > 0 && st.combo % 10 === 0) toast(`${st.combo} combo`, '#ffc94a');
   }
   function bumpEnergy(x) { st.energy = Math.min(1, st.energy + x); }
 
@@ -123,14 +123,14 @@ const Game = (() => {
     st.section++;
     Music.newSection();
     emit({ type: 'mission', x: CENTER_X, y: 160 });
-    toast(`任务完成 +${3000 * (st.section - 1)}，第 ${st.section - 1} 段存进曲子`, '#7dff9a');
+    toast(`Mission complete +${3000 * (st.section - 1)}, section ${st.section - 1} saved to your song`, '#7dff9a');
     st.missionWait = 1.5;
   }
   function nextMission() {
     const pool = MISSIONS.filter(m => m !== st.mission);
     st.mission = pool[Math.floor(Math.random() * pool.length)];
     st.mprog = 0;
-    toast('新任务：' + st.mission.txt, '#3fe0ff');
+    toast('New mission: ' + st.mission.txt + (st.mission.n > 1 ? ` (${st.mission.n})` : ''), '#3fe0ff');
   }
 
   // ---------- collisions ----------
@@ -168,9 +168,9 @@ const Game = (() => {
     sg.down = true; hit(250, 50); bumpEnergy(0.08);
     emit({ type: 'drop', i: sg.i, sp, x, y });
     if (!drops.every(d => d.down)) return;
-    addScore(1000 * st.section); toast('落靶全倒 +' + 1000 * st.section, '#ffc94a');
+    addScore(1000 * st.section); toast('Drop targets cleared +' + 1000 * st.section, '#ffc94a');
     emit({ type: 'drops', x: CENTER_X, y: 190 });
-    if (st.multiball && !st.jackpotLit) { st.jackpotLit = true; toast('大奖已点亮', '#ffc94a'); }
+    if (st.multiball && !st.jackpotLit) { st.jackpotLit = true; toast('Jackpot lit', '#ffc94a'); }
     progress('drops');
     setTimeout(() => drops.forEach(d => { d.down = false; }), 1500);
   }
@@ -181,13 +181,13 @@ const Game = (() => {
     if (st.superT > 0) return;
     sg.hits = Math.min(STAND_HITS, sg.hits + 1); sg.lit = sg.hits >= STAND_HITS;
     if (!stands.every(s => s.lit)) return;
-    st.superT = SUPER_S; toast('超级保险杠 15 秒', '#ff4fd8');
+    st.superT = SUPER_S; toast('Super bumpers 15 s', '#ff4fd8');
     stands.forEach(s => { s.lit = false; s.hits = 0; });
   }
   function hitMover(sg, x, y) {
     sg.cd = MOVER.darkS; sg.flash = 1; fx.shake = Math.max(fx.shake, 1.5);
     const pts = 750 * st.section; hit(pts, 150); bumpEnergy(0.12);
-    toast('流星靶 +' + pts, '#ffe08a'); progress('mover');
+    toast('Moving target +' + pts, '#ffe08a'); progress('mover');
     emit({ type: 'mover', x, y: y - 8 });
   }
   function hitBumper(b, bm) {
@@ -219,7 +219,7 @@ const Game = (() => {
     b.vx = vcx + rx - 1.35 * vn * nx; b.vy = vcy + ry - 1.35 * vn * ny;
     if (-vn > 120) emit({ type: 'flip', sp: -vn, x: cx, y: cy });
     if (st.danger && -vn > RELIEF_SPEED && f.on) {
-      st.danger = false; addScore(250 * st.section); toast('救回来了 +' + 250 * st.section, '#7dff9a');
+      st.danger = false; addScore(250 * st.section); toast('Saved +' + 250 * st.section, '#7dff9a');
       emit({ type: 'relief', x: cx, y: cy - 12 });
     }
   }
@@ -250,15 +250,15 @@ const Game = (() => {
     if (st.multiball && st.jackpotLit) {
       st.jackpotLit = false;
       const pts = 5000 * st.section; addScore(pts);
-      toast('超级大奖 +' + pts, '#ffc94a'); fx.shake = 3;
+      toast('Super jackpot +' + pts, '#ffc94a'); fx.shake = 3;
       emit({ type: 'jackpot', x: SAUCER.x, y: SAUCER.y - 10 }); return;
     }
-    if (st.multiball) { toast('打倒落靶重新点亮大奖', '#ffc94a'); return; }
+    if (st.multiball) { toast('Clear the drop targets to relight the jackpot', '#ffc94a'); return; }
     st.locks++;
     emit({ type: 'saucer', x: SAUCER.x, y: SAUCER.y - 10 });
-    if (st.locks < LOCKS_FOR_MB) { toast(`锁球 ${st.locks}/${LOCKS_FOR_MB}`, '#3fe0ff'); return; }
+    if (st.locks < LOCKS_FOR_MB) { toast(`Ball locked ${st.locks}/${LOCKS_FOR_MB}`, '#3fe0ff'); return; }
     st.locks = 0; st.multiball = true; st.jackpotLit = true; st.autoLaunch += 2; st.saveT = MB_SAVE_S;
-    toast('多球！', '#ff4fd8'); emit({ type: 'multiball', x: CENTER_X, y: 200 });
+    toast('Multiball!', '#ff4fd8'); emit({ type: 'multiball', x: CENTER_X, y: 200 });
   }
   function eject(b) {
     b.vx = (Math.random() < 0.5 ? -1 : 1) * (110 + Math.random() * 70); b.vy = -310; b.cd = 0.8;
@@ -272,13 +272,13 @@ const Game = (() => {
       if (st.skillT > 0) {
         if (i === st.skillLane) {
           const pts = 2000 * st.section; addScore(pts);
-          toast('技巧射击 +' + pts, '#7dff9a'); emit({ type: 'skill', x: l.x, y: 40 });
+          toast('Skill shot +' + pts, '#7dff9a'); emit({ type: 'skill', x: l.x, y: 40 });
         }
         st.skillT = 0;
       }
       if (!lanes.every(x => x.lit)) return;
-      if (st.mult < MAX_MULT) { st.mult++; addScore(500); toast(`奖励倍数 ×${st.mult}`, '#ffc94a'); }
-      else { addScore(2000 * st.section); toast(`通道全亮 +${2000 * st.section}`, '#ffc94a'); }
+      if (st.mult < MAX_MULT) { st.mult++; addScore(500); toast(`Bonus ×${st.mult}`, '#ffc94a'); }
+      else { addScore(2000 * st.section); toast(`All lanes lit +${2000 * st.section}`, '#ffc94a'); }
       progress('lanes');
       setTimeout(() => lanes.forEach(x => { x.lit = false; }), 600);
     });
@@ -301,7 +301,7 @@ const Game = (() => {
     st.rampChain = st.rampChainT > 0 ? st.rampChain + 1 : 1; st.rampChainT = 4;
     const pts = 1000 * st.section * st.rampChain;
     hit(pts, 200); bumpEnergy(0.15); progress('ramp');
-    toast(st.rampChain > 1 ? `坡道连击 ×${st.rampChain} +${pts}` : '坡道 +' + pts, '#9fe9ff');
+    toast(st.rampChain > 1 ? `Ramp combo ×${st.rampChain} +${pts}` : 'Ramp +' + pts, '#9fe9ff');
     emit({ type: 'ramp', x: b.x, y: b.y });
   }
   function rampPoint(r, t) {
@@ -324,7 +324,7 @@ const Game = (() => {
     if (z < 0 || z === b.loopZ) return;
     if (b.loopZ === 1 - z && b.loopT > 0) {
       const pts = 1500 * st.section; hit(pts, 200); bumpEnergy(0.12); progress('loop');
-      toast(st.kickback ? '环道 +' + pts : `环道 +${pts}，回弹已点亮`, '#9fe9ff');
+      toast(st.kickback ? 'Loop +' + pts : `Loop +${pts}, kickback lit`, '#9fe9ff');
       st.kickback = true;
       emit({ type: 'loop', x: b.x, y: b.y + 10 });
       b.loopZ = -1; b.loopT = 0; return;
@@ -338,7 +338,7 @@ const Game = (() => {
       emit({ type: 'star', x: sr.x, y: sr.y - 8 });
       if (!stars.every(x => x.lit)) return;
       const pts = 2500 * st.section; addScore(pts);
-      toast('四星连珠 +' + pts, '#ffe08a'); progress('stars');
+      toast('Four stars +' + pts, '#ffe08a'); progress('stars');
       emit({ type: 'stars', x: 113, y: 200 });
       setTimeout(() => stars.forEach(x => { x.lit = false; }), 800);
     });
@@ -346,7 +346,7 @@ const Game = (() => {
   function checkKickback(b) {
     if (!st.kickback || b.x > OUTLANE_X || b.y < KICK_Y || b.vy < 0) return;
     st.kickback = false; b.vy = KICK_VY; b.vx = 15; fx.shake = 2;
-    toast('回弹！绕环道重新点亮', '#ff9a5a');
+    toast('Kickback! Go round the loop to relight it', '#ff9a5a');
     emit({ type: 'kickback', x: 14, y: KICK_Y });
   }
 
@@ -372,14 +372,14 @@ const Game = (() => {
     if (balls.length > 0 || st.autoLaunch > 0) { if (balls.length <= 1 && !st.autoLaunch) st.multiball = false; return; }
     st.multiball = false;
     if (st.saveT > 0 && !st.tilted) {
-      toast('保球！', '#7dff9a'); emit({ type: 'save', x: CENTER_X, y: 290 });
+      toast('Ball saved!', '#7dff9a'); emit({ type: 'save', x: CENTER_X, y: 290 });
       st.autoLaunch = 1; return;
     }
     endOfBall();
   }
   function endOfBall() {
     const bonus = st.tilted ? 0 : st.bonus * st.mult;
-    if (bonus) { addScore(bonus); toast(`奖励 ${st.bonus}×${st.mult} = ${bonus}`, '#ffc94a'); }
+    if (bonus) { addScore(bonus); toast(`Bonus ${st.bonus}×${st.mult} = ${bonus}`, '#ffc94a'); }
     emit({ type: 'drain', x: CENTER_X, y: 290, last: st.ballsLeft <= 1 });
     st.ballsLeft--;
     Object.assign(st, { mult: 1, bonus: 0, tilted: false, tilt: 0, superT: 0, energy: 0, combo: 0, saveT: 0 });
@@ -426,8 +426,8 @@ const Game = (() => {
     st.tilt += 1; fx.shake = 2.5; emit({ type: 'nudge' });
     if (st.tilt >= TILT_LIMIT) {
       st.tilted = true; flips.forEach(f => { f.on = false; });
-      toast('倾斜！本球挡板失灵', '#ff5a5a'); emit({ type: 'tilt' });
-    } else if (st.tilt >= TILT_WARN) toast('警告', '#ff9a5a');
+      toast('Tilt! Flippers off for this ball', '#ff5a5a'); emit({ type: 'tilt' });
+    } else if (st.tilt >= TILT_WARN) toast('Warning', '#ff9a5a');
   }
 
   // ---------- step ----------

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>弹球作曲机</title>
+<title>Pinball Composer</title>
 <meta name="claude:search" content="A realistic old-arcade style pinball machine that composes music as you play, with an amber dot-matrix score, wood cabinet, chrome lockdown bar and red arcade buttons. Every hit writes a note into a two-bar loop drawn along the top of the table, flippers play the drums and set the tempo, and finished missions become sections of a song you can replay at the end. Only the score and the controls are shown.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=DotGothic16&display=swap" rel="stylesheet">
@@ -48,23 +48,23 @@ button:focus-visible{outline:2px solid #ffc94a;outline-offset:3px}
 <body>
 <div class="top">
   <span class="dmd"><span id="hScore">000000</span></span>
-  <span class="how">挡板 <kbd>Z</kbd><kbd>/</kbd> 或 <kbd>←</kbd><kbd>→</kbd><span class="long"> · 按住 <kbd>空格</kbd> 发射 · <kbd>P</kbd> 暂停 · <kbd>R</kbd> 录音</span></span>
-  <button id="bPause" class="ic" aria-label="暂停">❚❚</button>
-  <button id="bRec" class="ic rec" aria-label="录音"><i></i><span id="recT"></span></button>
-  <button id="bTake" class="ic" aria-label="播放录音" hidden>▶</button>
-  <button id="bSave" class="ic" aria-label="导出录音" hidden>⤓</button>
-  <button id="bM" aria-label="静音" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+  <span class="how">Flip <kbd>Z</kbd><kbd>/</kbd> or <kbd>←</kbd><kbd>→</kbd><span class="long"> · hold <kbd>Space</kbd> to launch · <kbd>P</kbd> pause · <kbd>R</kbd> record</span></span>
+  <button id="bPause" class="ic" aria-label="Pause">❚❚</button>
+  <button id="bRec" class="ic rec" aria-label="Record"><i></i><span id="recT"></span></button>
+  <button id="bTake" class="ic" aria-label="Play recording" hidden>▶</button>
+  <button id="bSave" class="ic" aria-label="Export recording" hidden>⤓</button>
+  <button id="bM" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" stroke="none"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button>
 </div>
 <div class="stage" id="stage">
   <div class="scr" id="scr">
-    <canvas id="table" aria-label="弹球台"></canvas>
-    <div class="ov" id="ov"><span id="ovT">▶</span><button id="bResume" class="songb" hidden>▶ 继续</button><button id="bSong" class="songb" hidden>♪ 播放你的曲子</button></div>
+    <canvas id="table" aria-label="Pinball table"></canvas>
+    <div class="ov" id="ov"><span id="ovT">▶</span><button id="bResume" class="songb" hidden>▶ Resume</button><button id="bSong" class="songb" hidden>♪ Play your song</button></div>
   </div>
 </div>
 <div class="ctl">
-  <button id="bL" aria-label="左挡板">◀</button>
-  <button id="bP" aria-label="按住蓄力，松开发射">●</button>
-  <button id="bR" aria-label="右挡板">▶</button>
+  <button id="bL" aria-label="Left flipper">◀</button>
+  <button id="bP" aria-label="Hold to charge, release to launch">●</button>
+  <button id="bR" aria-label="Right flipper">▶</button>
 </div>
 <script src="music.js"></script>
 <script src="game.js"></script>

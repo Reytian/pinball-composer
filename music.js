@@ -5,8 +5,8 @@
 // finished mission stores the loop as a section of the song, which can be replayed at the end.
 const Music = (() => {
   const MODES = {
-    '大调': [0, 2, 4, 5, 7, 9, 11], '利底亚': [0, 2, 4, 6, 7, 9, 11],
-    '多利亚': [0, 2, 3, 5, 7, 9, 10], '小调': [0, 2, 3, 5, 7, 8, 10]
+    Major: [0, 2, 4, 5, 7, 9, 11], Lydian: [0, 2, 4, 6, 7, 9, 11],
+    Dorian: [0, 2, 3, 5, 7, 9, 10], Minor: [0, 2, 3, 5, 7, 8, 10]
   };
   const NN = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
@@ -20,14 +20,14 @@ const Music = (() => {
   ];
   const STEPS = 32, BAR = 16, LIFE = 4, SONG_REPEATS = 2;
   const TRACKS = ['mel', 'harm', 'bass', 'kick', 'wood'];
-  const TRACK_NAME = { mel: '旋律', harm: '和声', bass: '贝斯', kick: '低鼓', wood: '木鱼' };
+  const TRACK_NAME = { mel: 'melody', harm: 'harmony', bass: 'bass', kick: 'kick', wood: 'woodblock' };
   const LOOKAHEAD = 0.05, TICK_MS = 15, SNAP_S = 0.07;
   const TAP_MIN_S = 0.25, TAP_MAX_S = 1.5, BPM_MIN = 60, BPM_MAX = 132, BPM_IDLE = 72, IDLE_S = 5, BPM_SMOOTH = 0.12, TENSION_TEMPO = 0.1;
   const REGISTERS = [[57, 69], [72, 84], [64, 76], [74, 88]];
   const FORMANTS = [[800, 1150], [500, 900], [350, 2000]];
   const C = { mel: '#9fe9ff', bass: '#d59bff', gold: '#ffe08a' };
 
-  let scale = MODES['大调'];
+  let scale = MODES.Major;
   let ac = null, out, master, voiceBus, padBus, duckG, delay, noiseBuf, wind = null, bassV = null, recDest = null;
   const emptyLoop = () => Object.fromEntries(TRACKS.map(k => [k, new Array(STEPS).fill(null)]));
   const s = {
@@ -241,7 +241,7 @@ const Music = (() => {
     const back = Math.round((s.nextT - ac.currentTime) / stepLen());
     return ((s.step - back) % STEPS + STEPS) % STEPS;
   }
-  const posLabel = i => `第 ${Math.floor(i / BAR) + 1} 小节第 ${Math.floor((i % BAR) / 4) + 1} 拍`;
+  const posLabel = i => `bar ${Math.floor(i / BAR) + 1}, beat ${Math.floor((i % BAR) / 4) + 1}`;
   function write(track, m, vel) {
     const i = nowStep(), cur = s.loop[track][i];
     if (cur && cur.locked) return i;
@@ -294,7 +294,7 @@ const Music = (() => {
     const i = write(track, m, vel);
     n.mel++;
     hooks.label(e.x, e.y, NN[((m % 12) + 12) % 12], t, color);
-    say(e, t, '写进' + TRACK_NAME[track], m, posLabel(i));
+    say(e, t, 'into ' + TRACK_NAME[track], m, posLabel(i));
   }
   function arp(nNotes) { s.arp = pool(67, 88).slice(0, nNotes); }
   function play(e, t, n) {
@@ -309,31 +309,31 @@ const Music = (() => {
         const track = e.side ? 'wood' : 'kick';
         VOICE[track](null, t, 1); duck(t);
         const i = write(track, null, 1);
-        hooks.label(e.x, e.y, e.side ? '嗒' : '咚', t, C.bass);
-        say(e, t, '写进' + TRACK_NAME[track], null, posLabel(i)); return;
+        hooks.label(e.x, e.y, e.side ? 'tak' : 'dum', t, C.bass);
+        say(e, t, 'into ' + TRACK_NAME[track], null, posLabel(i)); return;
       }
       case 'spinner': {
         const start = nowStep(), p = pool(...REGISTERS[3]), k = Math.min(6, e.spins);
         for (let j = 0; j < k; j++) s.loop.harm[(start + j) % STEPS] = { si: midiToSi(p[j % p.length]), vel: 0.6, life: LIFE, locked: false };
-        say(e, t, `写进和声：一串 ${k} 个音`, null, posLabel(start)); return;
+        say(e, t, `into harmony: a run of ${k} notes`, null, posLabel(start)); return;
       }
       case 'ramp': {
         const k = lockAll();
-        hooks.toast(k ? `定稿：${k} 个音留下来了` : '定稿：循环里还没有音', '#9fe9ff');
-        arp(5); say(e, t, `把循环定稿（${k} 个音）`); return;
+        hooks.toast(k ? `Locked: ${k} notes stay` : 'Locked: the loop has no notes yet', '#9fe9ff');
+        arp(5); say(e, t, `loop locked (${k} notes)`); return;
       }
-      case 'loop': newProgression(); hooks.toast(`换和弦：${chordName(s.prog[0])} → ${chordName(s.prog[1])}`, '#9fe9ff'); say(e, t, '换和弦'); return;
-      case 'saucer': { const k = copyBar(); say(e, t, `第 1 小节复制到第 2 小节（${k} 个音）`); return; }
+      case 'loop': newProgression(); hooks.toast(`New chords: ${chordName(s.prog[0])} → ${chordName(s.prog[1])}`, '#9fe9ff'); say(e, t, 'new chords'); return;
+      case 'saucer': { const k = copyBar(); say(e, t, `bar 1 copied to bar 2 (${k} notes)`); return; }
       case 'drain': {
         const k = e.last ? 0 : clearUnlocked();
         sub(tone(0, 36), t, 0.2, 2.5, 0.3);
-        say(e, t, k ? `没定稿的 ${k} 个音被清掉了` : '漏球'); return;
+        say(e, t, k ? `${k} unlocked notes cleared` : 'drain'); return;
       }
-      case 'relief': chordTones(0, 60).forEach((m, k) => VOICE.harm(m + 12, t + k * 0.07, 1)); duck(t); say(e, t, '解决和弦（救回来了）'); return;
-      case 'multiball': case 'jackpot': case 'mission': swell(t, 0.08, 0.8); arp(6); say(e, t, e.type === 'mission' ? '进入新的一段' : '琶音'); return;
+      case 'relief': chordTones(0, 60).forEach((m, k) => VOICE.harm(m + 12, t + k * 0.07, 1)); duck(t); say(e, t, 'resolving chord (saved)'); return;
+      case 'multiball': case 'jackpot': case 'mission': swell(t, 0.08, 0.8); arp(6); say(e, t, e.type === 'mission' ? 'new section' : 'arpeggio'); return;
       case 'launch': swell(t); return;
       case 'nudge': sub(tone(0, 24), t, 0.22, 0.3, 0.005); return;
-      case 'tilt': sub(tone(0, 24), t, 0.3, 3, 0.01); say(e, t, '循环暂停'); return;
+      case 'tilt': sub(tone(0, 24), t, 0.3, 3, 0.01); say(e, t, 'loop paused'); return;
       default:
     }
   }
@@ -378,14 +378,14 @@ const Music = (() => {
   function enterSongSection() {
     const sec = s.song.list[s.song.i];
     s.key = sec.key; scale = sec.scale; s.prog = [...sec.prog];
-    hooks.toast(`第 ${s.song.i + 1} 段 / 共 ${s.song.list.length} 段`, '#9fe9ff');
+    hooks.toast(`Section ${s.song.i + 1} of ${s.song.list.length}`, '#9fe9ff');
   }
   function onLoopStart() {
     s.loops++;
     if (!s.song) { if (s.loops > 1 && !s.paused) ageLoop(); return; }
     if (s.loops > 1 && ++s.song.rep >= SONG_REPEATS) {
       s.song.rep = 0; s.song.i++;
-      if (s.song.i >= s.song.list.length) { stopSong(); hooks.toast('曲子播放完了', '#7dff9a'); }
+      if (s.song.i >= s.song.list.length) { stopSong(); hooks.toast('End of your song', '#7dff9a'); }
       else enterSongSection();
     }
   }
