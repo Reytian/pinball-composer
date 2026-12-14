@@ -12,7 +12,7 @@ The firmware image is written to `~/.cache/pio-build/pinball-cardputer/cardputer
 
 If the Cardputer runs a multi-app launcher, do **not** use `pio run -t upload`. It writes the bootloader and the partition table along with the app, which wipes the launcher and every other app.
 
-Write the app image into its own app partition instead. On the device this was tested on, that partition is the `gamebo` slot at `0x170000`:
+Write the app image into its own app partition instead. On the device this was tested on, that partition is the `pinball` slot at `0x170000` (it held a Game Boy emulator before):
 
 ```bash
 esptool --port /dev/cu.usbmodem1101 write-flash 0x170000 ~/.cache/pio-build/pinball-cardputer/cardputer/firmware.bin
